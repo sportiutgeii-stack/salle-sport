@@ -51,8 +51,10 @@ const LIB = [
   ["Cardio", [["farm-walk.mp4","Farmer walk"]]]
 ];
 
+// Miniature légère (image) générée pour chaque vidéo.
+const poster = f => VID + "posters/" + f.replace(/\.\w+$/, ".jpg");
 const media = (f, attrs = "") => f.endsWith(".mp4")
-  ? `<video src="${VID + f}" controls playsinline ${attrs}></video>`
+  ? `<video src="${VID + f}" poster="${poster(f)}" controls playsinline preload="metadata" ${attrs}></video>`
   : `<img src="${VID + f}" alt="">`;
 
 const zones = ["Tous", ...new Set(EX.map(e => e.zone))];
@@ -72,7 +74,7 @@ function home() {
     <h2>Autres exercices en vidéo</h2>
     ${LIB.map(([z, list]) => `<h3 class="lib-z">${z}</h3>
       <div class="lib">${list.map(([f, t]) => `<button class="vcard" data-f="${f}" data-t="${t}">
-        <span class="vthumb">${f.endsWith(".mp4") ? `<video src="${VID + f}#t=0.5" preload="metadata" muted playsinline tabindex="-1"></video>` : `<img src="${VID + f}" alt="">`}</span><span class="vt">${t}</span></button>`).join("")}</div>`).join("")}
+        <span class="vthumb${f.endsWith(".mp4") ? "" : " photo"}"><img src="${poster(f)}" alt="" loading="lazy"></span><span class="vt">${t}</span></button>`).join("")}</div>`).join("")}
   </div></section>
   <section class="band" id="comment"><div class="wrap">
     <h2>Comment ça marche</h2>
@@ -114,11 +116,13 @@ function exo(e) {
     <a class="back" href="#">Retour aux postes</a>
     <div class="ex-h"><div class="num">${e.n}</div><div><h1>${e.name}</h1>
       <div class="tags"><span>${e.zone}</span><span>${e.lvl}</span>${e.muscles.map(m => `<span>${m}</span>`).join("")}</div></div></div>
-    <div class="player real" id="pl">${media(VIDS[e.id][0][0], 'preload="metadata"')}</div>
-    ${VIDS[e.id].length > 1 ? `<div class="variants">${VIDS[e.id].map(([f, t], i) => `<button data-f="${f}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>` : ""}
-    <div class="sheet">
-      <div class="box"><h2>Exécution</h2><ol>${e.steps.map(s => `<li>${s}</li>`).join("")}</ol></div>
-      <div style="display:grid;gap:24px">
+    <div class="ex-body">
+      <div class="media-col">
+        <div class="player" id="pl">${media(VIDS[e.id][0][0])}</div>
+        ${VIDS[e.id].length > 1 ? `<div class="variants">${VIDS[e.id].map(([f, t], i) => `<button data-f="${f}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>` : ""}
+      </div>
+      <div class="sheet">
+        <div class="box"><h2>Exécution</h2><ol>${e.steps.map(s => `<li>${s}</li>`).join("")}</ol></div>
         <div class="box"><h2>Programme conseillé</h2><div class="prog">
           <div><b>${e.sets[0]}</b><small>séries</small></div><div><b>${e.sets[1]}</b><small>répétitions</small></div><div><b>${e.sets[2]}</b><small>repos</small></div></div></div>
         <div class="box"><h2>Erreurs à éviter</h2><ul class="warn">${e.err.map(s => `<li>${s}</li>`).join("")}</ul></div>
@@ -128,7 +132,7 @@ function exo(e) {
   const pl = document.getElementById("pl");
   app.querySelectorAll(".variants button").forEach(b => b.onclick = () => {
     const v = pl.querySelector("video");
-    v.src = VID + b.dataset.f; v.play();
+    v.poster = poster(b.dataset.f); v.src = VID + b.dataset.f; v.play();
     app.querySelectorAll(".variants button").forEach(x => x.setAttribute("aria-pressed", x === b));
   });
 }
